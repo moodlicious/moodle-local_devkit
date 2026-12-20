@@ -17,6 +17,7 @@
 namespace local_devkit\command;
 
 use local_devkit\local\api\linter;
+use local_devkit\local\lint\formatters\base;
 use local_devkit\local\lint\formatters\github;
 use local_devkit\local\lint\formatters\json;
 use local_devkit\local\lint\formatters\jsonl;
@@ -137,7 +138,7 @@ class lint extends Command {
         $linters = $input->getOption('linters');
 
         chdir(utils::get_moodle_root_dir());
-        /** @var array<string, class-string<\local_devkit\local\lint\formatters\base>> $formatterclasses */
+        /** @var array<string, class-string<base>> $formatterclasses */
         $formatterclasses = [
             'json' => json::class,
             'jsonl' => jsonl::class,
@@ -189,12 +190,12 @@ class lint extends Command {
         $results = linter::run($realpaths, $linters, progress: $progressindicator);
 
         if ($rules !== []) {
-            $error = self::validate_rules($rules);
+            $error = $this->validate_rules($rules);
             if ($error !== null) {
                 $io->error($error);
                 return Command::FAILURE;
             }
-            $results = self::filter_results_by_rules($results, $rules);
+            $results = $this->filter_results_by_rules($results, $rules);
         }
 
         return $formatter->output($linters, $results);
@@ -205,7 +206,7 @@ class lint extends Command {
      * @param string[] $rules
      * @return string|null Error message, or null if all patterns are valid.
      */
-    private static function validate_rules(array $rules): ?string {
+    private function validate_rules(array $rules): ?string {
         foreach ($rules as $rule) {
             if (preg_match(self::REGEX_PATTERN, $rule) === 1) {
                 if (@preg_match($rule, '') === false) {
@@ -227,7 +228,7 @@ class lint extends Command {
      * @param string[] $rules
      * @return file[]
      */
-    private static function filter_results_by_rules(array $results, array $rules): array {
+    private function filter_results_by_rules(array $results, array $rules): array {
         $patterns = array_map(function (string $rule): string {
             if (preg_match(self::REGEX_PATTERN, $rule) === 1) {
                 return $rule;
@@ -238,7 +239,7 @@ class lint extends Command {
         return array_map(function (file $file) use ($patterns): file {
             $filtered = array_filter(
                 $file->issues,
-                fn(issue $issue): bool => $issue->rule !== null && self::matches_any_pattern($issue->rule, $patterns),
+                fn(issue $issue): bool => $issue->rule !== null && $this->matches_any_pattern($issue->rule, $patterns),
             );
             $file->issues = array_values($filtered);
             return $file;
@@ -249,7 +250,7 @@ class lint extends Command {
      * Checks if a value matches any of the given regex patterns.
      * @param string[] $patterns
      */
-    private static function matches_any_pattern(string $value, array $patterns): bool {
+    private function matches_any_pattern(string $value, array $patterns): bool {
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $value) === 1) {
                 return true;

@@ -21,8 +21,8 @@ use local_devkit\local\api\linter;
 use local_devkit\local\lint\linters\base;
 use local_devkit\local\lint\schemas\file;
 use local_devkit\local\utils;
-use Mcp\Capability\Attribute\McpTool;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server\Capability\Attribute\McpTool;
 
 /**
  * Lints files.

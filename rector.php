@@ -3,11 +3,7 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\If_\ShortenElseIfRector;
-use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
-use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
-use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
-use Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector;
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 
@@ -33,14 +29,9 @@ return RectorConfig::configure()
         codingStyle: true,
         typeDeclarations: true,
         typeDeclarationDocblocks: true,
-        earlyReturn: true,
     )
     ->withSkip([
-        CatchExceptionNameMatchingTypeRector::class,
-        NewlineAfterStatementRector::class,
-        NewlineBeforeNewAssignSetRector::class,
-        NewlineBetweenClassLikeStmtsRector::class,
         RemoveUselessVarTagRector::class,
-        ShortenElseIfRector::class,
+        InlineIfToExplicitIfRector::class,
     ])
 ;

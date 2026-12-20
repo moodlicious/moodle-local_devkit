@@ -20,7 +20,7 @@ namespace local_devkit\local\mcp\tools;
 
 use local_devkit\command\database_show;
 use local_devkit\command\database_table;
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Exception\ToolCallException;
 use Throwable;
 
 /**

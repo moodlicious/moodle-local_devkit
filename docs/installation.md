@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Moodle 5.3+ (plugin version currently requires `2026040900`)
+- Moodle 5.3+ (plugin version currently requires `2026100500`)
 - PHP 8.3+
 - Composer dependencies installed
 

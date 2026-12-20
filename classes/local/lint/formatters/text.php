@@ -36,6 +36,8 @@ class text extends base {
         $filecount = count($results);
         $issuecount = 0;
 
+        $root = $this->get_alternative_root();
+
         foreach ($results as $fileresult) {
             $issues = $fileresult->issues;
             $issuecount += count($issues);
@@ -47,7 +49,7 @@ class text extends base {
                 $severity = $issue->severity->value;
                 $message = $issue->message;
                 $rule = "$issue->source/$issue->rule";
-                $filelink = $fileresult->format_path($issue->line, $issue->column, $decorateoutput, $this->relative);
+                $filelink = $fileresult->format_path($issue->line, $issue->column, $decorateoutput, $this->relative, $root);
                 $suggestions = implode('//', $issue->suggestions);
                 $suggestions = $suggestions !== '' ? " Suggestions: $suggestions" : '';
                 $out = "{$componentprefix}{$filelink}: $severity: $message ($rule)$suggestions";
@@ -58,5 +60,17 @@ class text extends base {
         $this->io->writeln('');
         $this->io->writeln("Linted $filecount files with $issuecount issues.");
         return self::exit_code($results);
+    }
+
+    /**
+     * Get the configured alternative moodle root directory.
+     */
+    private function get_alternative_root(): ?string {
+        $root = get_config('local_devkit', 'alternative_root_dir');
+        if ($root === false || $root === '') {
+            return null;
+        }
+
+        return (string) $root;
     }
 }

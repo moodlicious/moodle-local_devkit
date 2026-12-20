@@ -84,7 +84,13 @@ class file implements JsonSerializable {
     /**
      * Formats a given file issue into a clickable link.
      */
-    public function format_path(?int $line = null, ?int $column = null, bool $decorate = false, bool $relative = false): string {
+    public function format_path(
+        ?int $line = null,
+        ?int $column = null,
+        bool $decorate = false,
+        bool $relative = false,
+        ?string $root = null,
+    ): string {
         $displaypath = $relative ? utils::get_path_relative_to_moodle_root($this->file) : $this->file;
 
         static $filter = fn(?string $item): bool => (bool) $item;
@@ -95,8 +101,24 @@ class file implements JsonSerializable {
             return $location;
         }
 
-        $encodedpath = str_replace('%2F', '/', rawurlencode($this->file));
+        $encodedpath = str_replace('%2F', '/', rawurlencode($this->alternative_root($this->file, $root)));
         $encodedlocation = implode(":", utils::array_filter_left([$encodedpath, $line, $column], $filter));
         return "<href=vscode://file/$encodedlocation>$location</>";
+    }
+
+    /**
+     * Replaces the Moodle Root directory with a custom root directory.
+     */
+    private function alternative_root(string $path, ?string $root = null): string {
+        if ($root === null) {
+            return $path;
+        }
+
+        $mroot = utils::get_moodle_root_dir();
+        if (!str_starts_with($path, $mroot)) {
+            return $path;
+        }
+
+        return implode(DIRECTORY_SEPARATOR, [$root, utils::get_path_relative_to_moodle_root($path)]);
     }
 }

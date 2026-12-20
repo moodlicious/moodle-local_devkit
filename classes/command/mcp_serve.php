@@ -23,7 +23,7 @@ use local_devkit\local\mcp\tools\database;
 use local_devkit\local\mcp\tools\env;
 use local_devkit\local\mcp\tools\lint;
 use local_devkit\local\mcp\tools\plugins;
-use Mcp\Server;
+use Mcp\Server\Server;
 use Mcp\Server\Transport\StdioTransport;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;

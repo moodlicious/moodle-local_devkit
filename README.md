@@ -23,5 +23,5 @@ All docs in [docs/index.md](docs/index.md):
 
 ```bash
 ./bin/moodle list local:devkit
-./bin/moodle local:devkit:lint local/devkit
+./bin/moodle local:devkit:lint public/local/devkit
 ```

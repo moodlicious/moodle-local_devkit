@@ -74,13 +74,13 @@ Arguments:
 Run linters on paths.
 
 ```bash
-./bin/moodle local:devkit:lint local/devkit/
-./bin/moodle local:devkit:lint mod/assign/ --format=json
-./bin/moodle local:devkit:lint local/devkit/ --linters=phpcs --linters=phplint
-./bin/moodle local:devkit:lint local/devkit/ --relative
-./bin/moodle local:devkit:lint local/devkit/ --displaycomponent
-./bin/moodle local:devkit:lint local/devkit/ --rules=/moodle\.Commenting/ --rules=no-unused-vars
-./bin/moodle local:devkit:lint local/devkit/ --format=github
+./bin/moodle local:devkit:lint public/local/devkit/
+./bin/moodle local:devkit:lint public/mod/assign/ --format=json
+./bin/moodle local:devkit:lint public/local/devkit/ --linters=phpcs --linters=phplint
+./bin/moodle local:devkit:lint public/local/devkit/ --relative
+./bin/moodle local:devkit:lint public/local/devkit/ --displaycomponent
+./bin/moodle local:devkit:lint public/local/devkit/ --rules=/moodle\.Commenting/ --rules=no-unused-vars
+./bin/moodle local:devkit:lint public/local/devkit/ --format=github
 ```
 
 Arguments / options:
@@ -101,9 +101,9 @@ Available linters (default set): `eslint`, `jsdoc`, `lang`, `mustachelint`, `php
 Format code files with an opinionated code-style.
 
 ```bash
-./bin/moodle local:devkit:format local/devkit/classes/
-./bin/moodle local:devkit:format local/devkit/classes/command/format.php
-./bin/moodle local:devkit:format mod/assign/ lang/en/
+./bin/moodle local:devkit:format public/local/devkit/classes/
+./bin/moodle local:devkit:format public/local/devkit/classes/command/format.php
+./bin/moodle local:devkit:format public/mod/assign/ public/lang/en/
 ```
 
 Arguments / options:

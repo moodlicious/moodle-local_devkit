@@ -95,7 +95,7 @@ jobs:
             - name: DevKit Lint
               if: ${{ !cancelled() }}
               run: |
-                  ./bin/moodle local:devkit:lint \
+                  ./moodle/bin/moodle local:devkit:lint \
                       --format=github \
                       --linters=eslint \
                       --linters=phpcs \

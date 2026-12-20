@@ -62,4 +62,11 @@ if ($hassiteconfig) {
         new lang_string('linter_config_table:title', 'local_devkit'),
         html_writer::table(new linter_config()),
     ));
+
+    $settings->add(new admin_setting_configtext(
+        'local_devkit/alternative_root_dir',
+        new lang_string('settings:alternative_root_dir', 'local_devkit'),
+        new lang_string('settings:alternative_root_dir_desc', 'local_devkit'),
+        '',
+    ));
 }

@@ -14,16 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace local_devkit\local\cli\commands\database;
+namespace local_devkit\command;
 
 use Exception;
 use local_devkit\local\api\database;
 use local_devkit\local\schema\database as database_schema;
 use local_devkit\local\schema\database\table;
-use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -33,16 +35,37 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @copyright 2026 Felix Yeung
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[AsCommand(name: 'db:table|database:table', description: 'Get information about a specific database table.')]
+#[AsCommand(
+    name: 'local:devkit:database:table',
+    description: 'Get information about a specific database table.',
+)]
 class database_table extends Command {
-    /**
-     * Invoke
-     */
-    public function __invoke(
-        #[Argument('The table name.')] string $tablename,
-        SymfonyStyle $io,
-        #[Option('What format to display (table/json)', suggestedValues: ['table', 'json'])] string $format = 'table',
+    #[\Override]
+    protected function configure(): void {
+        $this
+            ->addArgument(
+                'tablename',
+                InputArgument::REQUIRED,
+                'The table name.',
+            )->addOption(
+                'format',
+                null,
+                InputOption::VALUE_OPTIONAL,
+                'What format to display (table/json)',
+                'table',
+                ['table', 'json'],
+            );
+    }
+
+    #[\Override]
+    protected function execute(
+        InputInterface $input,
+        OutputInterface $output,
     ): int {
+        $tablename = $input->getArgument('tablename');
+        $format = $input->getOption('format');
+        $io = new SymfonyStyle($input, $output);
+
         try {
             $table = self::get_data($tablename);
 

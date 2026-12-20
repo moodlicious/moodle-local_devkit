@@ -14,16 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace local_devkit\local\cli\commands\database;
+namespace local_devkit\command;
 
 use Exception;
 use local_devkit\local\api\database;
 use local_devkit\local\schema\database as database_schema;
 use local_devkit\local\schema\database\table;
-use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -33,16 +35,36 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @copyright 2026 Felix Yeung
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[AsCommand(name: 'db:show|database:show', description: 'List all database tables or only tables of a specific component.')]
+#[AsCommand(
+    name: 'local:devkit:database:show',
+    description: 'List all database tables or only tables of a specific component.',
+)]
 class database_show extends Command {
-    /**
-     * Invoke
-     */
-    public function __invoke(
-        SymfonyStyle $io,
-        #[Argument('The component name of the plugin.')] ?string $component = null,
-        #[Option('What format to display (table/json)', suggestedValues: ['table', 'json'])] string $format = 'table',
+    #[\Override]
+    protected function configure(): void {
+        $this
+            ->addArgument(
+                'component',
+                InputArgument::OPTIONAL,
+                'The component name of the plugin.',
+            )->addOption(
+                'format',
+                null,
+                InputOption::VALUE_OPTIONAL,
+                'What format to display (table/json)',
+                'table',
+                ['table', 'json'],
+            );
+    }
+
+    #[\Override]
+    protected function execute(
+        InputInterface $input,
+        OutputInterface $output,
     ): int {
+        $component = $input->getArgument('component');
+        $format = $input->getOption('format');
+        $io = new SymfonyStyle($input, $output);
         $plugintables = [];
         try {
             $plugintables = self::get_data($component);

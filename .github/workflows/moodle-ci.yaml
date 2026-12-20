@@ -95,15 +95,7 @@ jobs:
             - name: DevKit Lint
               if: ${{ !cancelled() }}
               run: |
-                  DEVKIT=./moodle/local/devkit/bin/devkit
-                  if [ -f "$DEVKIT" ]; then
-                      PLUGINPATH=./moodle/local/devkit/
-                  else
-                      DEVKIT=./moodle/public/local/devkit/bin/devkit
-                      PLUGINPATH=./moodle/public/local/devkit/
-                  fi
-                  [ ! -f "$DEVKIT" ] && { echo "devkit binary not found"; exit 1; }
-                  $DEVKIT lint \
+                  ./bin/moodle local:devkit:lint \
                       --format=github \
                       --linters=eslint \
                       --linters=phpcs \

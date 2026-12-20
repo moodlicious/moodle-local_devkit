@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace local_devkit\local\cli;
 
-use local_devkit\local\cli\commands\lint\handler as lint_handler;
 use local_devkit\local\cli\commands\mcp\mcp_serve;
 use local_devkit\local\cli\commands\purge\handler as purge_handler;
 use Symfony\Component\Console\Application as BaseApplication;
@@ -37,7 +36,6 @@ class application extends BaseApplication {
     public function __construct() {
         parent::__construct('devkit');
         $this->addCommand(new mcp_serve());
-        lint_handler::register($this);
         purge_handler::register($this);
     }
 }

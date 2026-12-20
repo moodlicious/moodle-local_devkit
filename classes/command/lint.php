@@ -14,20 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace local_devkit\local\cli\commands\lint;
+namespace local_devkit\command;
 
 use local_devkit\local\api\linter;
 use local_devkit\local\lint\formatters\github;
 use local_devkit\local\lint\formatters\json;
 use local_devkit\local\lint\formatters\jsonl;
 use local_devkit\local\lint\formatters\text;
-use local_devkit\local\lint\linters\base;
 use local_devkit\local\lint\schemas\file;
 use local_devkit\local\lint\schemas\issue;
 use local_devkit\local\utils;
-use Symfony\Component\Console\Application;
-use Symfony\Component\Console\Attribute\Argument;
-use Symfony\Component\Console\Attribute\Option;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressIndicator;
 use Symfony\Component\Console\Input\InputArgument;
@@ -47,32 +44,98 @@ use function count;
  * @copyright 2026 Felix Yeung
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class handler {
+#[AsCommand(
+    name: 'local:devkit:lint',
+)]
+class lint extends Command {
     /**
      * Pattern to detect explicitly-delimited regex (e.g. /pattern/flags).
      * @var string
      */
     private const string REGEX_PATTERN = '/^\/.+\/[a-z]*$/i';
 
-    /**
-     * Invoke
-     * @param string[] $paths
-     * @param string[] $rules
-     * @param string[] $linters
-     */
-    private static function invoke(
-        #[Argument('Paths to lint (must be absolute or relative to the Moodle root)')] array $paths,
-        SymfonyStyle $io,
+    #[\Override]
+    protected function configure(): void {
+        $linters = linter::get_linters_classnames();
+        $linternames = array_map(
+            fn(string /** @var class-string<base> $linter */ $linter) => $linter::get_name(),
+            $linters,
+        );
+        $this
+            ->addArgument(
+                'paths',
+                InputArgument::IS_ARRAY,
+                'Paths to lint (must be absolute or relative to the Moodle root)',
+            )
+            ->addOption(
+                'format',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Format to output as (text/json)',
+                'text',
+            )
+            ->addOption(
+                'decorate',
+                null,
+                InputOption::VALUE_NEGATABLE,
+                'Add file:// links to output',
+                true,
+            )
+            ->addOption(
+                'progress',
+                null,
+                InputOption::VALUE_NEGATABLE,
+                'Enable/disable the progress bar',
+                true,
+            )
+            ->addOption(
+                'relative',
+                null,
+                InputOption::VALUE_NONE,
+                'Output relative paths',
+            )
+            ->addOption(
+                'displaycomponent',
+                null,
+                InputOption::VALUE_NONE,
+                'Output component names',
+            )
+            ->addOption(
+                'rules',
+                null,
+                InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                'Filter by rule name (case-insensitive substring, or /pattern/flags for regex)',
+                [],
+            )
+            ->addOption(
+                'linters',
+                null,
+                InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                'Linters to run',
+                $linternames,
+                $linternames,
+            );
+    }
+
+    #[\Override]
+    protected function execute(
         InputInterface $input,
         OutputInterface $output,
-        #[Option('Format to output as (text/json)')] string $format = 'text',
-        #[Option('Add file:// links to output')] bool $decorate = true,
-        #[Option('Enable/disable the progress bar')] bool $progress = true,
-        #[Option('Output relative paths')] bool $relative = false,
-        #[Option('Output component names')] bool $displaycomponent = false,
-        #[Option('Filter by rule name (case-insensitive substring, or /pattern/flags for regex)')] array $rules = [],
-        #[Option('Linters to run')] array $linters = [],
     ): int {
+        $io = new SymfonyStyle($input, $output);
+
+        // Argument.
+        $paths = $input->getArgument('paths');
+
+        // Options.
+        $format = $input->getOption('format');
+        $decorate = $input->getOption('decorate');
+        $progress = $input->getOption('progress');
+        $relative = $input->getOption('relative');
+        $displaycomponent = $input->getOption('displaycomponent');
+        $rules = $input->getOption('rules');
+        $linters = $input->getOption('linters');
+
         chdir(utils::get_moodle_root_dir());
         /** @var array<string, class-string<\local_devkit\local\lint\formatters\base>> $formatterclasses */
         $formatterclasses = [
@@ -193,73 +256,5 @@ class handler {
             }
         }
         return false;
-    }
-
-    /**
-     * Builds the command for linters
-     * @param class-string<base>[] $linters
-     */
-    private static function build_command(string $name, array $linters): Command {
-        $linter = null;
-        if (count($linters) === 1) {
-            $linter = $linters[0];
-        }
-
-        $linternames = array_map(
-            fn(string /** @var class-string<base> $linter */ $linter) => $linter::get_name(),
-            $linters,
-        );
-        $command = new Command($name);
-        if ($linter !== null) {
-            $description = $linter::get_description();
-            if ($description !== null) {
-                $command->setDescription($description);
-            }
-        } else {
-            $command->setDescription('Executes linters');
-        }
-        $command->addArgument('paths', mode: InputArgument::IS_ARRAY)
-            ->addOption('format', mode: InputOption::VALUE_REQUIRED, default: 'text')
-            ->addOption('decorate', mode: InputOption::VALUE_NEGATABLE, default: true)
-            ->addOption('progress', mode: InputOption::VALUE_NEGATABLE, default: true)
-            ->addOption(
-                'relative',
-                mode: InputOption::VALUE_NEGATABLE,
-                description: 'Output paths relative to Moodle root directory',
-                default: false,
-            )
-            ->addOption(
-                'displaycomponent',
-                mode: InputOption::VALUE_NEGATABLE,
-                description: 'Output component names',
-                default: false,
-            )
-            ->addOption(
-                'rules',
-                mode: InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
-                description: 'Filter by rule name (case-insensitive substring, or /pattern/flags for regex)',
-                default: [],
-            )
-            ->addOption('linters', mode: InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, default: $linternames)
-            ->setCode(self::invoke(...));
-        return $command;
-    }
-
-    /**
-     * Register linter command
-     */
-    public static function register(Application $app): void {
-        $linters = linter::get_linters_classnames();
-
-        // Make the command for running all linters.
-        $command = self::build_command('lint', $linters);
-        $app->addCommand($command);
-
-        // Make commands for running each individual linter.
-        foreach ($linters as $linter) {
-            $name = $linter::get_name();
-            $command = self::build_command("lint:$name", [$linter]);
-            $app->addCommand($command);
-        }
     }
 }

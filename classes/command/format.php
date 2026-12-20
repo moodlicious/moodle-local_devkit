@@ -172,7 +172,8 @@ class format extends Command {
                     }
                 }
             } else {
-                $files[] = $path;
+                $realpath = realpath($path);
+                $files[] = $realpath !== false ? $realpath : $path;
             }
         }
 

@@ -16,13 +16,15 @@
 
 declare(strict_types=1);
 
-namespace local_devkit\local\cli\commands\database;
+namespace local_devkit\command;
 
 use local_devkit\local\api\plugins;
 use local_devkit\local\format\xmldb;
-use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -32,17 +34,28 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @copyright 2026 Felix Yeung
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[AsCommand(name: 'db:format|database:format', description: 'Format the db/install.xml file for a specific component.')]
+#[AsCommand(
+    name: 'local:devkit:database:format',
+    description: 'Format the db/install.xml file for a specific component.',
+)]
 class database_format extends Command {
-    /**
-     * Invoke
-     * @param string $component The component name of the plugin.
-     * @param SymfonyStyle $io The input/output style interface.
-     */
-    public function __invoke(
-        #[Argument('The component name of the plugin.')] string $component,
-        SymfonyStyle $io,
+    #[\Override]
+    protected function configure(): void {
+        $this
+            ->addArgument(
+                'component',
+                InputArgument::REQUIRED,
+                'The component name of the plugin.',
+            );
+    }
+
+    #[\Override]
+    protected function execute(
+        InputInterface $input,
+        OutputInterface $output,
     ): int {
+        $component = $input->getArgument('component');
+        $io = new SymfonyStyle($input, $output);
         $plugin = plugins::get_by_component($component);
         if ($plugin === null) {
             $io->error("Component $component not found.");

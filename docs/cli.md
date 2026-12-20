@@ -1,126 +1,115 @@
 # CLI Commands
 
-## Entry Points
+DevKit commands are registered with Moodle's native CLI (Moodle 5.3+).
 
-### Long form
-
-```bash
-php local/devkit/cli/run.php
-```
-
-### Binary (shorthand)
-
-Symlink or copy `bin/devkit` to your Moodle root:
+Run them from your Moodle root:
 
 ```bash
-ln -s public/local/devkit/bin/devkit devkit
-./devkit
+./bin/moodle list local:devkit
+./bin/moodle local:devkit:lint --help
 ```
 
-All examples below use `./devkit` — replace with `php local/devkit/cli/run.php` if you prefer the long form.
-
-Uses Symfony Console (v7.x).
+All examples below assume you are in the Moodle root directory.
 
 ## Commands
 
-### `plugins:list`
+### `local:devkit:plugins:list`
 
-List all installed plugins.
+List installed plugins.
 
 ```bash
-./devkit plugins:list
-./devkit plugins:list --json
-./devkit plugins:list --include-standard
+./bin/moodle local:devkit:plugins:list
+./bin/moodle local:devkit:plugins:list --json
+./bin/moodle local:devkit:plugins:list --include-standard
 ```
 
-Options: `--json`, `--include-standard`.
+Options:
 
-### `db:show` / `database:show`
+- `--json` - output JSON.
+- `--include-standard` - include Moodle standard plugins.
+
+### `local:devkit:database:show`
 
 List all database tables, or tables for a specific plugin component.
 
 ```bash
-./devkit db:show
-./devkit db:show mod_forum
-./devkit database:show mod_assign --format=json
+./bin/moodle local:devkit:database:show
+./bin/moodle local:devkit:database:show mod_forum
+./bin/moodle local:devkit:database:show mod_assign --format=json
 ```
 
-Options: `component` (optional), `--format` (`table`|`json`).
+Arguments / options:
 
-### `db:table` / `database:table`
+- `component` (optional) - component name (for example `mod_forum`).
+- `--format` - `table` (default) or `json`.
+
+### `local:devkit:database:table`
 
 Get detailed info (fields, indexes, keys) for a specific database table.
 
 ```bash
-./devkit db:table forum
-./devkit database:table assign --format=json
+./bin/moodle local:devkit:database:table forum
+./bin/moodle local:devkit:database:table assign --format=json
 ```
 
-Options: `tablename` (required), `--format` (`table`|`json`).
+Arguments / options:
 
-### `db:format` / `database:format`
+- `tablename` (required).
+- `--format` - `table` (default) or `json`.
+
+### `local:devkit:database:format`
 
 Format the `db/install.xml` file for a plugin.
 
 ```bash
-./devkit db:format mod_forum
-./devkit database:format mod_forum
+./bin/moodle local:devkit:database:format mod_forum
 ```
 
-Options: `component` (required).
+Arguments:
 
-### `lint`
+- `component` (required).
 
-Run all linters on paths.
+### `local:devkit:lint`
+
+Run linters on paths.
 
 ```bash
-./devkit lint local/devkit/
-./devkit lint mod/assign/ --format=json
-./devkit lint local/devkit/ --linters=phpcs --linters=phplint
-./devkit lint local/devkit/ --relative
-./devkit lint local/devkit/ --rules=/moodle\.Commenting/ --rules=no-unused-vars
-./devkit lint local/devkit/ --format=github
+./bin/moodle local:devkit:lint public/local/devkit/
+./bin/moodle local:devkit:lint public/mod/assign/ --format=json
+./bin/moodle local:devkit:lint public/local/devkit/ --linters=phpcs --linters=phplint
+./bin/moodle local:devkit:lint public/local/devkit/ --relative
+./bin/moodle local:devkit:lint public/local/devkit/ --displaycomponent
+./bin/moodle local:devkit:lint public/local/devkit/ --rules=/moodle\.Commenting/ --rules=no-unused-vars
+./bin/moodle local:devkit:lint public/local/devkit/ --format=github
 ```
 
-Options: `paths` (array arg), `--format` (`text`|`json`|`jsonl`|`github`), `--decorate`/`--no-decorate`, `--progress`/`--no-progress`, `--relative`/`--no-relative`, `--rules` (case-insensitive substring or /pattern/flags regex), `--linters` (filter).
+Arguments / options:
 
-### `lint:phpcs`
+- `paths` (required in practice) - files or directories to lint (absolute or relative to Moodle root).
+- `--format` - `text` (default), `json`, `jsonl`, or `github`.
+- `--decorate` / `--no-decorate` - add `file://` links in text output.
+- `--progress` / `--no-progress` - show/hide progress indicator.
+- `--relative` - output paths relative to Moodle root.
+- `--displaycomponent` - include component name in output.
+- `--rules` - filter issues by rule (case-insensitive substring, or `/pattern/flags` regex). Can be repeated.
+- `--linters` - linters to run. Can be repeated. Defaults to all available linters.
 
-Moodle coding standards only.
+Available linters (default set): `eslint`, `jsdoc`, `lang`, `mustachelint`, `phpcs`, `phpdoc`, `phplint`, `phpstan`, `stylelint`, `xmldb`.
 
-### `lint:phplint`
-
-PHP syntax check only.
-
-### `lint:phpstan`
-
-Static analysis (configurable rule level, default 8) only.
-
-### `lint:eslint`
-
-JS linting only.
-
-### `lint:stylelint`
-
-CSS/SCSS linting only.
-
-### `lint:phpdoc`
-
-PHPDoc checking (uses `local_moodlecheck`).
-
-### `lint:lang`
-
-Language string consistency check only.
-
-### `format`
+### `local:devkit:format`
 
 Format code files with an opinionated code-style.
 
 ```bash
-./devkit format local/devkit/classes/
-./devkit format local/devkit/classes/local/cli/commands/format.php
-./devkit format mod/assign/ lang/en/
+./bin/moodle local:devkit:format public/local/devkit/classes/
+./bin/moodle local:devkit:format public/local/devkit/classes/command/format.php
+./bin/moodle local:devkit:format public/mod/assign/ public/lang/en/
 ```
+
+Arguments / options:
+
+- `paths` - files or directories to format.
+- `--batch-size` - number of files per formatter batch (default: `50`).
 
 Formatting pipeline:
 
@@ -133,8 +122,15 @@ Formatting pipeline:
 
 Ignored paths: `.git/`, `amd/build/`, `js/esm/build/`, `node_modules/`, `tests/fixtures/`, `vendor/`.
 
-Options: `paths` (array arg, files or directories).
+### `local:devkit:env`
 
-### `mcp:serve`
+Show the current Moodle environment (also available as `env` alias).
 
-Start MCP server (stdio). See [MCP docs](mcp.md).
+```bash
+./bin/moodle local:devkit:env
+./bin/moodle env
+```
+
+### `local:devkit:mcp:serve`
+
+Start the MCP server (stdio). See [MCP docs](mcp.md).

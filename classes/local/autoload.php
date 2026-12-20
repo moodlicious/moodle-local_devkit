@@ -1,4 +1,3 @@
-#!/usr/bin/env php
 <?php
 // This file is part of Moodle - https://moodle.org/
 //
@@ -15,24 +14,28 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+declare(strict_types=1);
+
+namespace local_devkit\local;
+
 /**
- * DevKit binary.
- * To use, copy/symlink this file to your Moodle root directory.
- * Usage: ./devkit
+ * Class autoload
  *
- * @package   local_devkit
- * @copyright 2026 Felix Yeung
- * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    local_devkit
+ * @copyright  2026 Felix
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+class autoload {
+    /**
+     * Loads the vendor/autoload.php for devkit.
+     */
+    public static function load(): void {
+        global $CFG;
 
-// Detect if config.php is in the same directory as this file. If so require it.
-$configpath = __DIR__ . '/config.php';
-if (file_exists($configpath)) {
-    define('CLI_SCRIPT', true);
-    require_once($configpath);
-    require_once($CFG->dirroot . '/local/devkit/cli/run.php');
-    die;
+        // Autoload.
+        $vendorautoload = $CFG->dirroot . '/local/devkit/vendor/autoload.php';
+        if (file_exists($vendorautoload)) {
+            require_once($vendorautoload);
+        }
+    }
 }
-
-// This file is likely located at ./local/devkit/bin/devkit
-require(__DIR__ . '/../cli/run.php');

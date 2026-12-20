@@ -4,7 +4,6 @@
     "require": {
         "php": "^8.3",
         "php-debugbar/php-debugbar": "^3.7",
-        "symfony/console": "^7.0",
         "mcp/sdk": "^0.7.0",
         "symfony/process": "^7.4",
         "symfony/yaml": "^7.4",

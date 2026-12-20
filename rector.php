@@ -14,7 +14,6 @@ use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/classes',
-        __DIR__ . '/cli',
         __DIR__ . '/db',
         __DIR__ . '/debugbar',
         __DIR__ . '/demo',

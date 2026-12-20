@@ -14,30 +14,35 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace local_devkit\local\cli\commands\env;
+namespace local_devkit\command;
 
-use local_devkit\local\api\env;
+use local_devkit\local\api\env as api_env;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * Command to show the current Moodle environment.
  *
- * @package   local_devkit
- * @copyright 2026 Felix Yeung
- * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    local_devkit
+ * @copyright  2026 Felix
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[AsCommand(name: 'env:show|env', description: 'Shows the current Moodle environment.')]
-class env_show extends Command {
-    /**
-     * Invoke
-     * @param SymfonyStyle $io The input/output style interface.
-     */
-    public function __invoke(
-        SymfonyStyle $io,
+#[AsCommand(
+    name: 'local:devkit:env',
+    description: 'Shows the current Moodle environment.',
+    aliases: ['env'],
+)]
+class env extends Command {
+    #[\Override]
+    public function execute(
+        InputInterface $input,
+        OutputInterface $output,
     ): int {
-        $env = env::overview();
+        $io = new SymfonyStyle($input, $output);
+        $env = api_env::overview();
         $list = [];
         foreach ($env as $key => $value) {
             $list[] = [$key => $value];

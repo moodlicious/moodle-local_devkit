@@ -27,7 +27,7 @@ jobs:
             fail-fast: false
             matrix:
                 php: ["8.3", "8.4"]
-                moodle-branch: ["MOODLE_502_STABLE", "MOODLE_503_STABLE"]
+                moodle-branch: ["MOODLE_503_STABLE"]
                 database: [mariadb]
 
         steps:
@@ -95,21 +95,13 @@ jobs:
             - name: DevKit Lint
               if: ${{ !cancelled() }}
               run: |
-                  DEVKIT=./moodle/local/devkit/bin/devkit
-                  if [ -f "$DEVKIT" ]; then
-                      PLUGINPATH=./moodle/local/devkit/
-                  else
-                      DEVKIT=./moodle/public/local/devkit/bin/devkit
-                      PLUGINPATH=./moodle/public/local/devkit/
-                  fi
-                  [ ! -f "$DEVKIT" ] && { echo "devkit binary not found"; exit 1; }
-                  $DEVKIT lint \
+                  ./moodle/bin/moodle local:devkit:lint \
                       --format=github \
                       --linters=eslint \
                       --linters=phpcs \
                       --linters=phpstan \
                       -vvv \
-                      "$PWD/$PLUGINPATH"
+                      "$PWD/moodle/public/local/devkit"
               env:
                   MDL_LOCAL_DEVKIT_DISABLE: 1
 

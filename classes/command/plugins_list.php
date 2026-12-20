@@ -16,12 +16,14 @@
 
 declare(strict_types=1);
 
-namespace local_devkit\local\cli\commands\plugins;
+namespace local_devkit\command;
 
 use local_devkit\local\api\plugins;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -31,23 +33,29 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @copyright 2026 Felix Yeung
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[AsCommand(name: 'plugins:list')]
+#[AsCommand(
+    name: 'local:devkit:plugins:list',
+)]
 class plugins_list extends Command {
-    /**
-     * Invoke
-     */
-    public function __invoke(
-        SymfonyStyle $io,
-        #[Option("Outputs json")] bool $json = false,
-        // phpcs:ignore moodle.NamingConventions.ValidVariableName.VariableNameLowerCase
-        #[Option("Include Moodle standard plugins")] bool $includeStandard = false,
+    #[\Override]
+    protected function configure(): void {
+        $this
+            ->addOption('json', null, InputOption::VALUE_NONE, 'Outputs json')
+            ->addOption('include-standard', null, InputOption::VALUE_NONE, 'Include Moodle standard plugins');
+    }
+
+    #[\Override]
+    public function execute(
+        InputInterface $input,
+        OutputInterface $output,
     ): int {
-        // phpcs:ignore moodle.NamingConventions.ValidVariableName.VariableNameLowerCase
-        $includestandard = $includeStandard;
+        $io = new SymfonyStyle($input, $output);
+        $json = $input->getOption('json');
+        $includestandard = $input->getOption('include-standard');
 
         $results = plugins::list($includestandard);
 
-        if ($json) {
+        if ($json === true) {
             $jsonstring = json_encode($results);
             if ($jsonstring === false) {
                 $io->error("Error serializing JSON.");

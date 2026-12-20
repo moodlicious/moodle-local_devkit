@@ -101,7 +101,7 @@ jobs:
                       --linters=phpcs \
                       --linters=phpstan \
                       -vvv \
-                      "$PWD/$PLUGINPATH"
+                      "$PWD/moodle/public/local/devkit"
               env:
                   MDL_LOCAL_DEVKIT_DISABLE: 1
 

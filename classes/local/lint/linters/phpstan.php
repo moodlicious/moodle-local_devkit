@@ -17,6 +17,7 @@
 namespace local_devkit\local\lint\linters;
 
 use local_devkit\local\attributes\linter;
+use local_devkit\local\autoload;
 use local_devkit\local\component;
 use local_devkit\local\lint\schemas\file;
 use local_devkit\local\lint\schemas\issue\phpstan as phpstan_issue;
@@ -298,7 +299,7 @@ class phpstan extends base {
     public function get_stub_files(): array {
         global $CFG;
 
-        require_once(__DIR__ . '/../../../../vendor/autoload.php');
+        autoload::load();
         $stubsdir = "$CFG->dirroot/local/devkit/phpstan/stubs";
 
         if (!is_dir($stubsdir)) {

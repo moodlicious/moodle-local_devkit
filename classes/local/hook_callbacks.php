@@ -39,8 +39,7 @@ class hook_callbacks {
             return;
         }
 
-        // Autoload the plugin's vendor dependencies.
-        require_once(__DIR__ . '/../../vendor/autoload.php');
+        autoload::load();
 
         // Add the database PDO connection to the debugbar.
         global $DB;

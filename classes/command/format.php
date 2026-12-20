@@ -18,6 +18,7 @@ namespace local_devkit\command;
 
 use core\di;
 use InvalidArgumentException;
+use local_devkit\local\autoload;
 use local_devkit\local\format\base;
 use local_devkit\local\format\biome;
 use local_devkit\local\format\eslint;
@@ -134,11 +135,7 @@ class format extends Command {
         $oldcwd = getcwd();
         chdir($CFG->root);
 
-        // Autoload.
-        $vendorautoload = $CFG->dirroot . '/local/devkit/vendor/autoload.php';
-        if (file_exists($vendorautoload)) {
-            require_once($vendorautoload);
-        }
+        autoload::load();
 
         $files = [];
 

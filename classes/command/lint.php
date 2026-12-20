@@ -17,6 +17,7 @@
 namespace local_devkit\command;
 
 use local_devkit\local\api\linter;
+use local_devkit\local\autoload;
 use local_devkit\local\lint\formatters\base;
 use local_devkit\local\lint\formatters\github;
 use local_devkit\local\lint\formatters\json;
@@ -124,6 +125,8 @@ class lint extends Command {
         OutputInterface $output,
     ): int {
         $io = new SymfonyStyle($input, $output);
+
+        autoload::load();
 
         // Argument.
         $paths = $input->getArgument('paths');

@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace local_devkit\command;
 
+use local_devkit\local\autoload;
 use local_devkit\local\mcp\tools\database;
 use local_devkit\local\mcp\tools\env;
 use local_devkit\local\mcp\tools\lint;
@@ -43,13 +44,7 @@ class mcp_serve extends Command {
         InputInterface $input,
         OutputInterface $output,
     ): int {
-        global $CFG;
-
-        // Autoload.
-        $vendorautoload = $CFG->dirroot . '/local/devkit/vendor/autoload.php';
-        if (file_exists($vendorautoload)) {
-            require_once($vendorautoload);
-        }
+        autoload::load();
 
         // Build and run the server.
         $server = Server::builder()

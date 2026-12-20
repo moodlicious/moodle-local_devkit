@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace local_devkit\local\cli\commands\mcp;
+namespace local_devkit\command;
 
 use local_devkit\local\mcp\tools\database;
 use local_devkit\local\mcp\tools\env;
@@ -26,6 +26,8 @@ use Mcp\Server;
 use Mcp\Server\Transport\StdioTransport;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Command to start the MCP server.
@@ -34,12 +36,21 @@ use Symfony\Component\Console\Command\Command;
  * @copyright 2026 Felix Yeung
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[AsCommand(name: 'mcp:serve')]
+#[AsCommand(name: 'local:devkit:mcp:serve')]
 class mcp_serve extends Command {
-    /**
-     * Invoke
-     */
-    public function __invoke(): int {
+    #[\Override]
+    protected function execute(
+        InputInterface $input,
+        OutputInterface $output,
+    ): int {
+        global $CFG;
+
+        // Autoload.
+        $vendorautoload = $CFG->dirroot . '/local/devkit/vendor/autoload.php';
+        if (file_exists($vendorautoload)) {
+            require_once($vendorautoload);
+        }
+
         // Build and run the server.
         $server = Server::builder()
             ->setServerInfo('Moodle devkit plugin MCP server', '0.0.1')

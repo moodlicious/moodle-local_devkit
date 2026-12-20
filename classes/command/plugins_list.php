@@ -40,8 +40,8 @@ class plugins_list extends Command {
     #[\Override]
     protected function configure(): void {
         $this
-            ->addOption('json', null, InputOption::VALUE_OPTIONAL, 'Outputs json', false)
-            ->addOption('include-standard', null, InputOption::VALUE_OPTIONAL, 'Include Moodle standard plugins', false);
+            ->addOption('json', null, InputOption::VALUE_NONE, 'Outputs json')
+            ->addOption('include-standard', null, InputOption::VALUE_NONE, 'Include Moodle standard plugins');
     }
 
     #[\Override]

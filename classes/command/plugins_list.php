@@ -55,7 +55,7 @@ class plugins_list extends Command {
 
         $results = plugins::list($includestandard);
 
-        if ($json) {
+        if ($json === true) {
             $jsonstring = json_encode($results);
             if ($jsonstring === false) {
                 $io->error("Error serializing JSON.");

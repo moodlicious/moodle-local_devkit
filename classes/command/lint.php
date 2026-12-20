@@ -181,7 +181,7 @@ class lint extends Command {
             $formatter->set_plugin_root($realpaths[0]);
         }
 
-        $progressindicator = $progress && $output instanceof ConsoleOutputInterface
+        $progressindicator = $progress === true && $output instanceof ConsoleOutputInterface
             ? new ProgressIndicator($output->getErrorOutput())
             : null;
 

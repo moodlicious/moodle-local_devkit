@@ -179,7 +179,7 @@ class format extends Command {
             }
         }
 
-        if ($olddir !== false) {
+        if ($oldcwd !== false) {
             chdir($oldcwd);
         }
 

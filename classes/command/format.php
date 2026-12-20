@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace local_devkit\local\cli\commands;
+namespace local_devkit\command;
 
 use core\di;
 use InvalidArgumentException;
@@ -52,7 +52,7 @@ use function count;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[AsCommand(
-    name: 'format',
+    name: 'local:devkit:format',
     description: 'Formats code with a highly opinionated code-style',
 )]
 class format extends Command {
@@ -68,22 +68,19 @@ class format extends Command {
         '*/tests/fixtures/*',
         '*/vendor/*',
     ];
-    /**
-     * Configure arguments.
-     */
+
+    #[\Override]
     protected function configure(): void {
         $this->addArgument('paths', InputArgument::IS_ARRAY);
         $this->addOption('batch-size', null, InputOption::VALUE_REQUIRED, 'Number of files per formatter batch', 50);
     }
 
-    /**
-     * Invoke.
-     */
-    public function __invoke(
-        SymfonyStyle $io,
+    #[\Override]
+    public function execute(
         InputInterface $input,
         OutputInterface $output,
     ): int {
+        $io = new SymfonyStyle($input, $output);
         $paths = $input->getArgument('paths');
         $rawbatchsize = $input->getOption('batch-size');
         if (!is_numeric($rawbatchsize) || (int) $rawbatchsize <= 0) {
@@ -131,6 +128,18 @@ class format extends Command {
      * @return string[]
      */
     private function collect_files(array $paths): array {
+        global $CFG;
+
+        // Temporarily change directory to moodle root.
+        $oldcwd = getcwd();
+        chdir($CFG->root);
+
+        // Autoload.
+        $vendorautoload = $CFG->dirroot . '/local/devkit/vendor/autoload.php';
+        if (file_exists($vendorautoload)) {
+            require_once($vendorautoload);
+        }
+
         $files = [];
 
         foreach ($paths as $path) {
@@ -168,6 +177,10 @@ class format extends Command {
             } else {
                 $files[] = $path;
             }
+        }
+
+        if ($olddir !== false) {
+            chdir($oldcwd);
         }
 
         return $files;

@@ -23,12 +23,18 @@
     <library>
         <location>vendor/mcp/sdk</location>
         <name>MCP PHP SDK</name>
-        <version>0.6.0</version>
+        <version>0.10.0</version>
         <license>Apache</license>
     </library>
     <library>
         <location>vendor/micaherne/phpstan-moodle</location>
         <name>phpstan-moodle</name>
+    </library>
+    <library>
+        <location>vendor/nikic</location>
+        <name>PHP-Parser</name>
+        <version>5.10.0</version>
+        <license>BSD-3-Clause</license>
     </library>
     <library>
         <location>vendor/opis</location>
@@ -37,7 +43,7 @@
     <library>
         <location>vendor/php-debugbar/php-debugbar</location>
         <name>PHP DebugBar</name>
-        <version>3.7.0</version>
+        <version>3.8.3</version>
         <license>MIT</license>
     </library>
     <library>
@@ -51,7 +57,7 @@
     <library>
         <location>vendor/phpstan</location>
         <name>PHPStan</name>
-        <version>2.1</version>
+        <version>2.2.9</version>
         <license>MIT</license>
     </library>
     <library>

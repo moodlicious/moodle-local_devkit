@@ -94,11 +94,11 @@ Each issue: `line`, `column`, `message`, `rule`, `source`, `severity` (`info`|`w
 ## Usage
 
 ```bash
-./devkit lint path/to/code
-./devkit lint:phpcs path/to/code --format=json
-./devkit lint path/to/code --relative
-./devkit lint path/to/code --displaycomponent
-./devkit lint path/to/code --format=github
+./bin/moodle local:devkit:lint path/to/code
+./bin/moodle local:devkit:lint path/to/code --format=json --linters=phpcs
+./bin/moodle local:devkit:lint path/to/code --relative
+./bin/moodle local:devkit:lint path/to/code --displaycomponent
+./bin/moodle local:devkit:lint path/to/code --format=github
 ```
 
 See [CLI docs](cli.md).

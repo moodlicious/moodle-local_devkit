@@ -14,7 +14,13 @@ Create class in `classes/local/debugbar/` extending `DebugBar\DataCollector\Data
 
 1. Create class in `classes/local/mcp/tools/`.
 2. Add `#[McpTool(name, description)]` attribute.
-3. Register in MCP server tool list.
+3. Register the tool in `classes/command/mcp_serve.php`.
+
+## Add New CLI Command
+
+1. Create a command class in `classes/command/` extending `Symfony\Component\Console\Command\Command`.
+2. Add an `#[AsCommand(name: 'local:devkit:...')]` attribute (Moodle auto-discovers commands in this namespace).
+3. Implement `configure()` / `execute()` as usual.
 
 ## Tests
 

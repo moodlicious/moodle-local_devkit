@@ -18,9 +18,9 @@ declare(strict_types=1);
 
 namespace local_devkit\local\mcp\tools;
 
-use local_devkit\local\cli\commands\database\database_show;
-use local_devkit\local\cli\commands\database\database_table;
-use Mcp\Exception\ToolCallException;
+use local_devkit\command\database_show;
+use local_devkit\command\database_table;
+use Mcp\Server\Exception\ToolCallException;
 use Throwable;
 
 /**

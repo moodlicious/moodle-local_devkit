@@ -104,9 +104,9 @@ abstract class base {
         $class = new ReflectionClass(static::class);
         /** @var ReflectionAttribute<linter>[] $attributes */
         $attributes = $class->getAttributes(linter::class);
-        [$attribute] = count($attributes) > 0 ? $attributes : [null];
+        $attribute = count($attributes) > 0 ? $attributes[0] : null;
 
-        if ($attribute === null) {
+        if (!$attribute instanceof \ReflectionAttribute) {
             throw new coding_exception('linter classes must have the linter attribute set');
         }
 

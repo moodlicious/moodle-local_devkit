@@ -3,21 +3,13 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\If_\ShortenElseIfRector;
-use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
-use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
-use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
-use Rector\CodingStyle\Rector\Encapsed\EncapsedStringsToSprintfRector;
-use Rector\CodingStyle\Rector\Encapsed\WrapEncapsedVariableInCurlyBracesRector;
-use Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector;
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
-use Rector\EarlyReturn\Rector\If_\ChangeOrIfContinueToMultiContinueRector;
 
 return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/classes',
-        __DIR__ . '/cli',
         __DIR__ . '/db',
         __DIR__ . '/debugbar',
         __DIR__ . '/demo',
@@ -37,17 +29,9 @@ return RectorConfig::configure()
         codingStyle: true,
         typeDeclarations: true,
         typeDeclarationDocblocks: true,
-        earlyReturn: true,
     )
     ->withSkip([
-        CatchExceptionNameMatchingTypeRector::class,
-        ChangeOrIfContinueToMultiContinueRector::class,
-        EncapsedStringsToSprintfRector::class,
-        NewlineAfterStatementRector::class,
-        NewlineBeforeNewAssignSetRector::class,
-        NewlineBetweenClassLikeStmtsRector::class,
         RemoveUselessVarTagRector::class,
-        ShortenElseIfRector::class,
-        WrapEncapsedVariableInCurlyBracesRector::class,
+        InlineIfToExplicitIfRector::class,
     ])
 ;

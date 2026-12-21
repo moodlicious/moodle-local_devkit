@@ -42,7 +42,7 @@ class plugins {
      *   }[]
      * }
      */
-    public static function list_plugins(bool $includestandardplugins = false) {
+    public static function list_plugins(bool $includestandardplugins = false): object {
         $plugins = \local_devkit\local\api\plugins::list($includestandardplugins);
         return (object) ['plugins' => $plugins];
     }

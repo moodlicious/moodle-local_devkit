@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace local_devkit\local\mcp\tools;
 
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Exception\ToolCallException;
 use Throwable;
 
 /**
